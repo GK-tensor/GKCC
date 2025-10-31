@@ -4,7 +4,7 @@ CXXFLAGS = -std=c++17 -O3 -march=native
 SRC = src/cpu_info.cpp src/tensor.cpp src/matrix_ops.cpp src/adaptive_config.cpp src/models.cpp src/optimizers.cpp src/loss.cpp src/metrics.cpp src/layers.cpp src/data_loaders.cpp src/quantization.cpp src/distributed.cpp
 OBJ = $(SRC:.cpp=.o)
 
-all: benchmark_matmul benchmark_tensor_ops benchmark_training benchmark_attention benchmark_fusion benchmark_activation_fusion benchmark_all benchmark_cnn benchmark_transformer benchmark_gan
+all: benchmark_matmul benchmark_tensor_ops benchmark_training benchmark_attention benchmark_fusion benchmark_activation_fusion benchmark_all benchmark_cnn benchmark_transformer benchmark_gan benchmark_rnn
 
 benchmark_matmul: $(OBJ) benchmarks/benchmark_matmul.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $^
@@ -36,8 +36,11 @@ benchmark_transformer: $(OBJ) benchmarks/benchmark_transformer.cpp
 benchmark_gan: $(OBJ) benchmarks/benchmark_gan.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
+benchmark_rnn: $(OBJ) benchmarks/benchmark_rnn.cpp
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) benchmark_matmul benchmark_tensor_ops benchmark_training benchmark_attention benchmark_fusion benchmark_activation_fusion benchmark_all benchmark_cnn benchmark_transformer benchmark_gan
+	rm -f $(OBJ) benchmark_matmul benchmark_tensor_ops benchmark_training benchmark_attention benchmark_fusion benchmark_activation_fusion benchmark_all benchmark_cnn benchmark_transformer benchmark_gan benchmark_rnn

@@ -34,6 +34,21 @@ int main() {
         X.data()[i] = dist(gen);
     }
 
+    // Data normalization
+    float mean = 0.0f, std = 0.0f;
+    for (size_t i = 0; i < X.size(); ++i) {
+        mean += X.data()[i];
+    }
+    mean /= X.size();
+    for (size_t i = 0; i < X.size(); ++i) {
+        float diff = X.data()[i] - mean;
+        std += diff * diff;
+    }
+    std = sqrt(std / X.size());
+    for (size_t i = 0; i < X.size(); ++i) {
+        X.data()[i] = (X.data()[i] - mean) / std;
+    }
+
     Tensor y({num_samples, output_size});
     std::uniform_int_distribution<size_t> label_dist(0, output_size - 1);
     for (size_t i = 0; i < num_samples; ++i) {

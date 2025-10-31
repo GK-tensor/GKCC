@@ -370,8 +370,72 @@ Generator::Generator() {
 
 // Discriminator
 Discriminator::Discriminator() {
-    // Simple discriminator
-    add_layer(std::make_unique<gkcc::Dense>(784, 512));
-    add_layer(std::make_unique<gkcc::Dense>(512, 256));
-    add_layer(std::make_unique<gkcc::Dense>(256, 1));
+    // Simple discriminator: Conv layers + Dense
+    add_layer(std::make_unique<gkcc::Conv2D>(1, 32, 3, 1, 1));
+    add_layer(std::make_unique<gkcc::MaxPool2D>(2));
+    add_layer(std::make_unique<gkcc::Conv2D>(32, 64, 3, 1, 1));
+    add_layer(std::make_unique<gkcc::MaxPool2D>(2));
+    add_layer(std::make_unique<gkcc::Flatten>());
+    add_layer(std::make_unique<gkcc::Dense>(64 * 7 * 7, 128));
+    add_layer(std::make_unique<gkcc::Dense>(128, 1));  // Binary output
+}
+
+SimpleRNN::SimpleRNN(size_t input_size, size_t hidden_size, size_t output_size)
+    : Wxh_({input_size, hidden_size}), Whh_({hidden_size, hidden_size}), Why_({hidden_size, output_size}),
+      bh_({1, hidden_size}), by_({1, output_size}),
+      grad_Wxh_({input_size, hidden_size}), grad_Whh_({hidden_size, hidden_size}), grad_Why_({hidden_size, output_size}),
+      grad_bh_({1, hidden_size}), grad_by_({1, output_size}),
+      input_size_(input_size), hidden_size_(hidden_size), output_size_(output_size) {
+    // Initialize
+    ::srand(42);
+    auto init = [&](Tensor& t) {
+        for (size_t i = 0; i < t.size(); ++i) {
+            t.data()[i] = (::rand() / (float)RAND_MAX - 0.5f) * 0.1f;
+        }
+    };
+    init(Wxh_); init(Whh_); init(Why_);
+    bh_.fill(0.0f); by_.fill(0.0f);
+}
+
+Tensor SimpleRNN::forward(const Tensor& input, Tensor& h) {
+    // input: (seq_len, batch_size, input_size)
+    size_t seq_len = input.shape()[0];
+    size_t batch_size = input.shape()[1];
+    Tensor output({seq_len, batch_size, output_size_});
+    h = Tensor({batch_size, hidden_size_});
+    h.fill(0.0f);
+
+    for (size_t t = 0; t < seq_len; ++t) {
+        Tensor x_t({batch_size, input_size_});
+        for (size_t b = 0; b < batch_size; ++b) {
+            for (size_t i = 0; i < input_size_; ++i) {
+                x_t(b, i) = input(t, b, i);
+            }
+        }
+        Tensor h_new({batch_size, hidden_size_});
+        gemm_bias(x_t, Wxh_, h_new, bh_);  // x_t * Wxh + bh
+        Tensor h_prev = h;
+        Tensor temp({batch_size, hidden_size_});
+        gemm(h_prev, Whh_, temp);  // h * Whh
+        for (size_t i = 0; i < h_new.size(); ++i) {
+            h_new.data()[i] += temp.data()[i];
+        }
+        // Tanh
+        for (size_t i = 0; i < h_new.size(); ++i) {
+            h_new.data()[i] = tanh(h_new.data()[i]);
+        }
+        h = h_new;
+        Tensor y_t({batch_size, output_size_});
+        gemm_bias(h, Why_, y_t, by_);
+        for (size_t b = 0; b < batch_size; ++b) {
+            for (size_t o = 0; o < output_size_; ++o) {
+                output(t, b, o) = y_t(b, o);
+            }
+        }
+    }
+    return output;
+}
+
+void SimpleRNN::backward(const Tensor& input, const Tensor& grad_output, Tensor& h) {
+    // Simplified
 }

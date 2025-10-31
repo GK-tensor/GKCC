@@ -124,4 +124,18 @@ public:
     Discriminator();
 };
 
+class SimpleRNN {
+    Tensor Wxh_, Whh_, Why_, bh_, by_;
+    Tensor grad_Wxh_, grad_Whh_, grad_Why_, grad_bh_, grad_by_;
+    size_t input_size_, hidden_size_, output_size_;
+public:
+    SimpleRNN(size_t input_size, size_t hidden_size, size_t output_size);
+    Tensor forward(const Tensor& input, Tensor& h);  // input: (seq_len, batch, input_size)
+    void backward(const Tensor& input, const Tensor& grad_output, Tensor& h);
+    // Gradients access
+    Tensor& Wxh() { return Wxh_; }
+    Tensor& grad_Wxh() { return grad_Wxh_; }
+    // etc.
+};
+
 #endif

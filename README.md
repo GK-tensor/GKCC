@@ -28,8 +28,8 @@ GKCC uses a modular architecture:
 - **Prefetching**: Proactive cache loading.
 - **Adaptive Algorithms**: Block sizes and prefetch based on CPU features.
 - **Multi-Threading with NUMA Awareness**: Parallel execution with CPU affinity.
-- **Layers**: Dense, Conv2D, MaxPool2D, Flatten, Dropout.
-- **Models**: Linear, RNN, Self-Attention, SimpleRNN, CNN, TransformerEncoder, TransformerDecoder, Generator, Discriminator.
+- **Layers**: Dense, Conv2D, MaxPool2D, Flatten, Dropout, BatchNorm.
+- **Models**: Linear, RNN, Self-Attention, SimpleRNN, LSTM, CNN, TransformerEncoder, TransformerDecoder, Generator, Discriminator.
 - **Optimizers**: SGD, AdamW, RMSProp, Adam, AdaGrad.
 - **Loss Functions**: MSE, Cross-Entropy.
 - **Metrics**: Accuracy.

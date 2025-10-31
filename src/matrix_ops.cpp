@@ -127,3 +127,15 @@ Tensor transpose(const Tensor& t) {
     }
     return res;
 }
+
+void sigmoid_inplace(Tensor& t) {
+    for (size_t i = 0; i < t.size(); ++i) {
+        t.data()[i] = 1.0f / (1.0f + std::exp(-t.data()[i]));
+    }
+}
+
+void tanh_inplace(Tensor& t) {
+    for (size_t i = 0; i < t.size(); ++i) {
+        t.data()[i] = std::tanh(t.data()[i]);
+    }
+}

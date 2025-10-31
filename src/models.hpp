@@ -138,4 +138,22 @@ public:
     // etc.
 };
 
+class LSTM {
+    Tensor Wf_, Wi_, Wo_, Wc_;  // Forget, input, output, candidate weights
+    Tensor Uf_, Ui_, Uo_, Uc_;  // Recurrent weights
+    Tensor bf_, bi_, bo_, bc_;  // Biases
+    Tensor grad_Wf_, grad_Wi_, grad_Wo_, grad_Wc_;
+    Tensor grad_Uf_, grad_Ui_, grad_Uo_, grad_Uc_;
+    Tensor grad_bf_, grad_bi_, grad_bo_, grad_bc_;
+    size_t input_size_, hidden_size_;
+public:
+    LSTM(size_t input_size, size_t hidden_size);
+    Tensor forward(const Tensor& input, Tensor& h, Tensor& c);  // input: (seq_len, batch, input_size)
+    void backward(const Tensor& input, const Tensor& grad_output, Tensor& h, Tensor& c);
+    // Gradients access
+    Tensor& Wf() { return Wf_; }
+    Tensor& grad_Wf() { return grad_Wf_; }
+    // Similarly for others...
+};
+
 #endif

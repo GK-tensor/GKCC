@@ -83,6 +83,23 @@ private:
     Tensor mask_;
 };
 
+class BatchNorm : public Layer {
+public:
+    BatchNorm(size_t num_features, float eps = 1e-5, float momentum = 0.1);
+    Tensor forward(const Tensor& input) override;
+    Tensor backward(const Tensor& grad_output) override;
+    std::vector<Tensor*> parameters() override;
+    std::vector<Tensor*> grad_parameters() override;
+
+private:
+    size_t num_features_;
+    float eps_, momentum_;
+    Tensor gamma_, beta_;
+    Tensor grad_gamma_, grad_beta_;
+    Tensor running_mean_, running_var_;
+    bool training_;
+};
+
 } // namespace gkcc
 
 #endif

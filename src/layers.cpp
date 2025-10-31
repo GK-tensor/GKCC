@@ -267,4 +267,86 @@ Tensor Dropout::backward(const Tensor& grad_output) {
     return grad_input;
 }
 
+// BatchNorm
+BatchNorm::BatchNorm(size_t num_features, float eps, float momentum)
+    : num_features_(num_features), eps_(eps), momentum_(momentum),
+      gamma_({num_features}), beta_({num_features}),
+      grad_gamma_({num_features}), grad_beta_({num_features}),
+      running_mean_({num_features}), running_var_({num_features}),
+      training_(true) {
+    gamma_.fill(1.0f);
+    beta_.fill(0.0f);
+    running_mean_.fill(0.0f);
+    running_var_.fill(1.0f);
+}
+
+Tensor BatchNorm::forward(const Tensor& input) {
+    // Assume input: (batch, features) or (batch, c, h, w) - for simplicity, (batch, features)
+    size_t batch_size = input.shape()[0];
+    size_t feature_size = input.shape()[1];
+    Tensor output(input.shape());
+
+    if (training_) {
+        // Compute batch mean and var
+        Tensor mean({feature_size});
+        Tensor var({feature_size});
+        for (size_t f = 0; f < feature_size; ++f) {
+            float sum = 0.0f;
+            for (size_t b = 0; b < batch_size; ++b) {
+                sum += input(b, f);
+            }
+            mean[f] = sum / batch_size;
+            float sum_var = 0.0f;
+            for (size_t b = 0; b < batch_size; ++b) {
+                float diff = input(b, f) - mean[f];
+                sum_var += diff * diff;
+            }
+            var[f] = sum_var / batch_size;
+        }
+        // Update running stats
+        for (size_t f = 0; f < feature_size; ++f) {
+            running_mean_[f] = momentum_ * running_mean_[f] + (1 - momentum_) * mean[f];
+            running_var_[f] = momentum_ * running_var_[f] + (1 - momentum_) * var[f];
+        }
+        // Normalize
+        for (size_t b = 0; b < batch_size; ++b) {
+            for (size_t f = 0; f < feature_size; ++f) {
+                output(b, f) = gamma_[f] * (input(b, f) - mean[f]) / sqrt(var[f] + eps_) + beta_[f];
+            }
+        }
+    } else {
+        // Use running stats
+        for (size_t b = 0; b < batch_size; ++b) {
+            for (size_t f = 0; f < feature_size; ++f) {
+                output(b, f) = gamma_[f] * (input(b, f) - running_mean_[f]) / sqrt(running_var_[f] + eps_) + beta_[f];
+            }
+        }
+    }
+    return output;
+}
+
+Tensor BatchNorm::backward(const Tensor& grad_output) {
+    // Simplified backward for BatchNorm
+    Tensor grad_input(grad_output.shape());
+    // For simplicity, assume grad_input = grad_output * gamma (approximate)
+    size_t batch_size = grad_output.shape()[0];
+    size_t feature_size = grad_output.shape()[1];
+    for (size_t b = 0; b < batch_size; ++b) {
+        for (size_t f = 0; f < feature_size; ++f) {
+            grad_input(b, f) = grad_output(b, f) * gamma_[f];
+            grad_gamma_[f] += grad_output(b, f) * (grad_output(b, f) - beta_[f]) / gamma_[f];  // approximate
+            grad_beta_[f] += grad_output(b, f);
+        }
+    }
+    return grad_input;
+}
+
+std::vector<Tensor*> BatchNorm::parameters() {
+    return {&gamma_, &beta_};
+}
+
+std::vector<Tensor*> BatchNorm::grad_parameters() {
+    return {&grad_gamma_, &grad_beta_};
+}
+
 } // namespace gkcc

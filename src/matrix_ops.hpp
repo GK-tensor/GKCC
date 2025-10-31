@@ -21,4 +21,8 @@ Tensor softmax(const Tensor& input);
 
 Tensor transpose(const Tensor& t);
 
+// Activation functions
+void sigmoid_inplace(Tensor& t);
+void tanh_inplace(Tensor& t);
+
 #endif

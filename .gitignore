@@ -14,3 +14,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+
+# Exclude pro_trader_ai
+pro_trader_ai/

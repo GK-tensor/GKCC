@@ -1,6 +1,0 @@
-setup.py
-enhanced_trading_system.egg-info/PKG-INFO
-enhanced_trading_system.egg-info/SOURCES.txt
-enhanced_trading_system.egg-info/dependency_links.txt
-enhanced_trading_system.egg-info/requires.txt
-enhanced_trading_system.egg-info/top_level.txt

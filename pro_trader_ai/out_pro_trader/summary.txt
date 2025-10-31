@@ -1,0 +1,5 @@
+TRADING SYSTEM SUMMARY
+=====================
+Average Sharpe Ratio: 0.00
+Total Symbols: 1
+Report Date: 2025-09-21 22:32:58

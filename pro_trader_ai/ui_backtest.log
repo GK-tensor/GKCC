@@ -1,0 +1,1 @@
+Running: C:\Program Files\Python313\python.exe run.py --mode backtest --symbols AAPL,MSFT --period 2y

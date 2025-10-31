@@ -68,7 +68,8 @@ int main() {
 
             Tensor grad_d_real = mse_backward(d_real, real_labels);
             Tensor grad_d_fake = mse_backward(d_fake, fake_labels);
-            discriminator.backward(grad_d_real + grad_d_fake); // approximate
+            // For simplicity, backward on real only
+            discriminator.backward(grad_d_real);
 
             auto d_params = discriminator.parameters();
             auto d_grad_params = discriminator.grad_parameters();

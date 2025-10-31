@@ -3,11 +3,11 @@ import torch.nn as nn
 import torch.optim as optim
 import time
 
-# Simulated ImageNet-scale data
-batch_size = 1000
-input_size = 10000
-output_size = 1000
-num_samples = 10000
+# Simulated data (reduced for speed)
+batch_size = 100
+input_size = 1000
+output_size = 100
+num_samples = 1000
 
 X = torch.randn(num_samples, input_size)
 y = torch.randint(0, output_size, (num_samples,))
@@ -22,7 +22,7 @@ y_float.scatter_(1, y.unsqueeze(1), 1.0)
 
 start = time.time()
 
-for epoch in range(10):
+for epoch in range(5):
     epoch_loss = 0.0
     for i in range(0, num_samples, batch_size):
         X_batch = X[i:i+batch_size]

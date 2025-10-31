@@ -30,8 +30,8 @@ GKCC uses a modular architecture:
 - **Multi-Threading with NUMA Awareness**: Parallel execution with CPU affinity.
 - **Layers**: Dense, Conv2D, MaxPool2D, Flatten, Dropout.
 - **Models**: Linear, RNN, Self-Attention, CNN, TransformerEncoder, TransformerDecoder, Generator, Discriminator.
-- **Optimizers**: SGD, AdamW, RMSProp.
-- **Loss Functions**: MSE.
+- **Optimizers**: SGD, AdamW, RMSProp, Adam, AdaGrad.
+- **Loss Functions**: MSE, Cross-Entropy.
 - **Metrics**: Accuracy.
 - **Data Loaders**: CSV, BMP images.
 - **Serialization**: Save/load model parameters.

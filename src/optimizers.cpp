@@ -39,3 +39,37 @@ void RMSProp::step(Tensor& param, const Tensor& grad) {
         param.data()[i] -= lr_ * grad.data()[i] / (sqrt(v_.data()[i]) + eps_);
     }
 }
+
+Adam::Adam(float lr, float beta1, float beta2, float eps)
+    : lr_(lr), beta1_(beta1), beta2_(beta2), eps_(eps), t_(0) {}
+
+void Adam::step(Tensor& param, const Tensor& grad) {
+    if (m_.size() != param.size()) {
+        m_ = Tensor(param.shape());
+        v_ = Tensor(param.shape());
+        m_.fill(0.0f);
+        v_.fill(0.0f);
+    }
+    t_++;
+    for (size_t i = 0; i < param.size(); ++i) {
+        m_.data()[i] = beta1_ * m_.data()[i] + (1 - beta1_) * grad.data()[i];
+        v_.data()[i] = beta2_ * v_.data()[i] + (1 - beta2_) * grad.data()[i] * grad.data()[i];
+        float m_hat = m_.data()[i] / (1 - pow(beta1_, t_));
+        float v_hat = v_.data()[i] / (1 - pow(beta2_, t_));
+        param.data()[i] -= lr_ * m_hat / (sqrt(v_hat) + eps_);
+    }
+}
+
+AdaGrad::AdaGrad(float lr, float eps)
+    : lr_(lr), eps_(eps) {}
+
+void AdaGrad::step(Tensor& param, const Tensor& grad) {
+    if (accum_.size() != param.size()) {
+        accum_ = Tensor(param.shape());
+        accum_.fill(0.0f);
+    }
+    for (size_t i = 0; i < param.size(); ++i) {
+        accum_.data()[i] += grad.data()[i] * grad.data()[i];
+        param.data()[i] -= lr_ * grad.data()[i] / (sqrt(accum_.data()[i]) + eps_);
+    }
+}

@@ -27,4 +27,21 @@ public:
     void step(Tensor& param, const Tensor& grad);
 };
 
+class Adam {
+    float lr_, beta1_, beta2_, eps_;
+    size_t t_;
+    Tensor m_, v_;
+public:
+    Adam(float lr = 0.001, float beta1 = 0.9, float beta2 = 0.999, float eps = 1e-8);
+    void step(Tensor& param, const Tensor& grad);
+};
+
+class AdaGrad {
+    float lr_, eps_;
+    Tensor accum_;
+public:
+    AdaGrad(float lr = 0.01, float eps = 1e-8);
+    void step(Tensor& param, const Tensor& grad);
+};
+
 #endif
